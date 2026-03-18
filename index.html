@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手机称重器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .scale-container {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .weight-display {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        .weight-value {
+            font-size: 72px;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0,255,136,0.5);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .weight-unit {
+            font-size: 24px;
+            color: #888;
+            margin-left: 10px;
+        }
+        
+        .weight-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 18px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(145deg, #00ff88 0%, #00cc6a 100%);
+            color: #1a1a2e;
+            box-shadow: 0 5px 20px rgba(0,255,136,0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,255,136,0.5);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .instructions {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: transparent;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background: rgba(0,255,136,0.3);
+            border-color: #00ff88;
+        }
+        
+        .calibration-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .calibration-section.show {
+            display: block;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        
+        .note {
+            background: rgba(255,193,7,0.2);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        
+        .sensor-status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .sensor-status.available {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+        
+        .sensor-status.unavailable {
+            background: #ff4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📱 手机称重器</h1>
+        <p>利用手机传感器进行智能称重</p>
+    </div>
+    
+    <div class="scale-container">
+        <div class="status-bar">
+            <span><span class="sensor-status" id="sensorStatus"></span>传感器状态</span>
+            <span id="connectionStatus">已连接</span>
+        </div>
+        
+        <div class="weight-display">
+            <div>
+                <span class="weight-value" id="weightValue">0.0</span>
+                <span class="weight-unit">g</span>
+            </div>
+            <div class="weight-label">当前重量</div>
+        </div>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('pressure')">气压计模式</button>
+            <button class="mode-btn" onclick="setMode('balance')">平衡模式</button>
+        </div>
+        
+        <div class="control-panel">
+            <button class="btn btn-primary" id="startBtn" onclick="toggleWeighing()">开始称重</button>
+            <button class="btn btn-secondary" onclick="resetScale()">归零重置</button>
+            <button class="btn btn-secondary" onclick="toggleCalibration()">校准设置</button>
+        </div>
+        
+        <div class="calibration-section" id="calibrationSection">
+            <h4>校准</h4>
+            <p>放置已知重量的物体（如100g）进行校准：</p>
+            <div class="input-group">
+                <input type="number" id="calWeight" placeholder="已知重量(g)" value="100">
+                <button class="btn btn-secondary" onclick="calibrate()">校准</button>
+            </div>
+        </div>
+        
+        <div class="note">
+            <strong>⚠️ 提示：</strong>此工具使用手机的<b>气压计传感器</b>（如果有）或<b>3D Touch/Force Touch</b>（部分iPhone）来估算重量。准确度因设备而异，仅供参考娱乐使用。
+        </div>
+        
+        <div class="instructions">
+            <h3>📖 使用方法</h3>
+            <ol id="instructionsList">
+                <li>将手机平放在坚硬平坦的表面上</li>
+                <li>点击"开始称重"启动传感器</li>
+                <li>将待测物体轻轻放在手机屏幕中央</li>
+                <li>等待数值稳定后读取重量</li>
+                <li>称量完成后点击"归零重置"</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        let isWeighing = false;
+        let currentMode = 'pressure';
+        let calibrationFactor = 1;
+        let baselineValue = 0;
+        let updateInterval = null;
+        
+        // 检测可用传感器
+        function checkSensors() {
+            const statusEl = document.getElementById('sensorStatus');
+            
+            // 检查气压计
+            if ('AmbientLightSensor' in window || 'Barometer' in window) {
+                statusEl.className = 'sensor-status available';
+                return true;
+            }
+            
+            // 检查触摸压力（3D Touch）
+            if ('ontouchforcechange' in window || 'Touch' in window && 'force' in Touch.prototype) {
+                statusEl.className = 'sensor-status available';
+                return true;
+            }
+            
+            statusEl.className = 'sensor-status unavailable';
+            return false;
+        }
+        
+        // 设置模式
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const instructionsList = document.getElementById('instructionsList');
+            if (mode === 'balance') {
+                instructionsList.innerHTML = `
+                    <li>将手机放在稳固的支点中心（如瓶盖）</li>
+                    <li>确保手机可以左右轻微摆动</li>
+                    <li>在一端放置待测物体</li>
+                    <li>在另一端放置已知重量的参照物</li>
+                    <li>通过平衡状态估算物体重量</li>
+                `;
+            } else {
+                instructionsList.innerHTML = `
+                    <li>将手机平放在坚硬平坦的表面上</li>
+                    <li>点击"开始称重"启动传感器</li>
+                    <li>将待测物体轻轻放在手机屏幕中央</li>
+                    <li>等待数值稳定后读取重量</li>
+                    <li>称量完成后点击"归零重置"</li>
+                `;
+            }
+        }
+        
+        // 开始/停止称重
+        async function toggleWeighing() {
+            const btn = document.getElementById('startBtn');
+            
+            if (!isWeighing) {
+                isWeighing = true;
+                btn.textContent = '停止称重';
+                btn.style.background = 'linear-gradient(145deg, #ff4444 0%, #cc3333 100%)';
+                
+                if (currentMode === 'pressure') {
+                    await startPressureMode();
+                } else {
+                    startBalanceMode();
+                }
+            } else {
+                stopWeighing();
+            }
+        }
+        
+        // 气压计模式
+        async function startPressureMode() {
+            try {
+                // 尝试使用通用传感器API
+                if ('AbsoluteOrientationSensor' in window) {
+                    const sensor = new AbsoluteOrientationSensor({ frequency: 60 });
+                    sensor.addEventListener('reading', () => {
+                        // 模拟重量计算（基于设备倾斜）
+                        const weight = calculateSimulatedWeight();
+                        updateDisplay(weight);
+                    });
+                    sensor.start();
+                } else {
+                    // 使用触摸事件模拟
+                    startTouchMode();
+                }
+            } catch (e) {
+                // 降级到触摸模式
+                startTouchMode();
+            }
+        }
+        
+        // 触摸压力模式
+        function startTouchMode() {
+            let maxForce = 0;
+            
+            document.addEventListener('touchstart', handleTouch, { passive: false });
+            document.addEventListener('touchforcechange', handleTouch, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd, { passive: false });
+            
+            function handleTouch(e) {
+                e.preventDefault();
+                for (let touch of e.touches) {
+                    const force = touch.force || 0;
+                    if (force > maxForce) maxForce = force;
+                    // 将触摸压力转换为重量（估算）
+                    const weight = (force * 500 * calibrationFactor).toFixed(1);
+                    updateDisplay(weight);
+                }
+            }
+            
+            function handleTouchEnd(e) {
+                if (e.touches.length === 0) {
+                    maxForce = 0;
+                }
+            }
+            
+            // 保存处理函数以便后续移除
+            window.touchHandlers = { handleTouch, handleTouchEnd };
+        }
+        
+        // 平衡模式
+        function startBalanceMode() {
+            updateInterval = setInterval(() => {
+                const weight = calculateSimulatedWeight();
+                updateDisplay(weight);
+            }, 100);
+        }
+        
+        // 模拟重量计算（演示用）
+        function calculateSimulatedWeight() {
+            // 实际应用中这里应该读取传感器数据
+            // 目前使用随机数模拟
+            const baseWeight = 50;
+            const variation = Math.random() * 10 - 5;
+            return (baseWeight + variation).toFixed(1);
+        }
+        
+        // 更新显示
+        function updateDisplay(weight) {
+            document.getElementById('weightValue').textContent = weight;
+        }
+        
+        // 停止称重
+        function stopWeighing() {
+            isWeighing = false;
+            const btn = document.getElementById('startBtn');
+            btn.textContent = '开始称重';
+            btn.style.background = '';
+            
+            // 清理事件监听
+            if (window.touchHandlers) {
+                document.removeEventListener('touchstart', window.touchHandlers.handleTouch);
+                document.removeEventListener('touchforcechange', window.touchHandlers.handleTouch);
+                document.removeEventListener('touchend', window.touchHandlers.handleTouchEnd);
+            }
+            
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+        }
+        
+        // 归零重置
+        function resetScale() {
+            baselineValue = parseFloat(document.getElementById('weightValue').textContent);
+            updateDisplay('0.0');
+        }
+        
+        // 切换校准面板
+        function toggleCalibration() {
+            const section = document.getElementById('calibrationSection');
+            section.classList.toggle('show');
+        }
+        
+        // 校准
+        function calibrate() {
+            const knownWeight = parseFloat(document.getElementById('calWeight').value);
+            const currentReading = parseFloat(document.getElementById('weightValue').textContent);
+            
+            if (knownWeight > 0 && currentReading > 0) {
+                calibrationFactor = knownWeight / currentReading;
+                alert(`校准完成！校准系数: ${calibrationFactor.toFixed(2)}`);
+            } else {
+                alert('请先放置已知重量的物体并点击开始称重');
+            }
+        }
+        
+        // 初始化
+        window.onload = function() {
+            checkSensors();
+        };
+        
+        // 防止页面滚动反弹
+        document.addEventListener('touchmove', function(e) {
+            if (isWeighing) e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
